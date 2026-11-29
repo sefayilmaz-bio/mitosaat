@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MitoSaat — Mitokondriyal DNA (16,569 bp rCRS) Mutasyon Saati &amp; Heteroplazmi Eşik Simülatörü</title>
+  <meta
+    name="description"
+    content="MitoSaat: Human rCRS (NC_012920.1, 16,569 bp) circular mitochondrial genome map, biochemical threshold curve, Wright-Fisher maternal oocyte bottleneck simulator, and Kimura 2-Parameter (K2P) molecular clock analyzer."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Deep Astronomical Slate-Indigo Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner container">
+      <div class="brand-cluster">
+        <div class="chronometer-emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="42" height="42" fill="none">
+            <circle cx="22" cy="22" r="19" stroke="#334155" stroke-width="1.5" />
+            <circle cx="22" cy="22" r="15" stroke="#1D4ED8" stroke-width="3" stroke-dasharray="58 36" stroke-linecap="round" />
+            <circle cx="22" cy="22" r="10.5" stroke="#059669" stroke-width="1.6" stroke-dasharray="14 52" />
+            <path d="M22 3 A19 19 0 0 1 28 4" stroke="#D97706" stroke-width="3" stroke-linecap="round" />
+            <circle cx="35.5" cy="15.5" r="3" fill="#DC2626" stroke="#0F172A" stroke-width="1.5" />
+            <circle cx="22" cy="22" r="2.2" fill="#F8FAFC" />
+            <line x1="22" y1="22" x2="29" y2="15" stroke="#F8FAFC" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-row">
+            <h1 data-i18n="appTitle">MitoSaat</h1>
+            <span class="genome-chip">rCRS · NC_012920.1 · 16,569 bp</span>
+          </div>
+          <p class="brand-tagline" data-i18n="appTagline">
+            Mitokondriyal DNA (16,569 bp rCRS) Mutasyon Saati &amp; Heteroplazmi Eşik Simülatörü
+          </p>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <button type="button" id="btn-lang-toggle" class="btn-masthead btn-lang" aria-label="Dili değiştir (TR / EN)">
+          <span class="lang-active">TR</span><span class="lang-sep">/</span><span>EN</span>
+        </button>
+        <button type="button" id="btn-export-json" class="btn-masthead btn-export">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 14.5v1A1.5 1.5 0 005.5 17h9a1.5 1.5 0 001.5-1.5v-1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-i18n="exportJson">JSON Dışa Aktar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Alabaster Observatory Workspace -->
+  <main class="workspace container">
+    <!-- Compact Non-Diagnostic Scientific Notice -->
+    <div class="notice-strip" role="note">
+      <span class="notice-badge" data-i18n="disclaimerBadge">Araştırma &amp; Eğitim</span>
+      <p data-i18n="disclaimerText">
+        Bu uygulama yalnızca araştırma ve eğitim amaçlıdır; klinik tanı, genetik danışmanlık veya tedavi kararı aracı değildir. Biyokimyasal eğriler ve örnek dizi çiftleri açıklayıcı simülasyon ön ayarlarıdır.
+      </p>
+    </div>
+
+    <!-- 3 Clean Top Segmented Workspace Tabs -->
+    <nav class="segmented-bar" role="tablist" aria-label="MitoSaat Workspaces">
+      <button
+        type="button"
+        class="seg-tab active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-ring"
+        data-tab="ring"
+      >
+        <span class="seg-index">01</span>
+        <span class="seg-label-full" data-i18n="tabRing">rCRS 16,569 bp Halka Haritası &amp; Eşik</span>
+        <span class="seg-label-short" data-i18n="tabRingShort">rCRS Harita &amp; Eşik</span>
+      </button>
+
+      <button
+        type="button"
+        class="seg-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-bottleneck"
+        data-tab="bottleneck"
+      >
+        <span class="seg-index">02</span>
+        <span class="seg-label-full" data-i18n="tabBottleneck">Oosit Darboğazı &amp; Sürüklenme (Wright–Fisher)</span>
+        <span class="seg-label-short" data-i18n="tabBottleneckShort">Oosit Darboğazı</span>
+      </button>
+
+      <button
+        type="button"
+        class="seg-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-k2p"
+        data-tab="k2p"
+      >
+        <span class="seg-index">03</span>
+        <span class="seg-label-full" data-i18n="tabK2P">Kimura 2-Parametre (K2P) Moleküler Saat</span>
+        <span class="seg-label-short" data-i18n="tabK2PShort">K2P Moleküler Saat</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         TAB 1: rCRS 16,569 bp RING MAP & BIOCHEMICAL THRESHOLD
+         =================================================================== -->
+    <section id="panel-ring" class="tab-panel active" role="tabpanel">
+      <div class="ring-layout">
+        <!-- Left Observatory Circular Chronometer Card -->
+        <article class="card ring-card">
+          <div class="card-header">
+            <div>
+              <h2 data-i18n="ringCardTitle">İnsan Mitokondriyal Genomu — rCRS (NC_012920.1)</h2>
+              <p class="card-sub" data-i18n="ringCardSubtitle">
+                16,569 bp dairesel kronometre • Genlere veya kırmızı patojenik odaklara tıklayın
+              </p>
+            </div>
+            <button type="button" id="btn-reset-ring" class="btn-subtle" data-i18n="resetRingSelection">
+              Genel Bakış
+            </button>
+          </div>
+
+          <div class="canvas-stage ring-stage">
+            <canvas id="canvas-ring" aria-label="Interactive 16,569 bp human rCRS circular mitochondrial genome map"></canvas>
+            <div id="tooltip-ring" class="canvas-tooltip" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="legend-grid" aria-label="Genome Feature Legend">
+            <span class="legend-item"><i class="swatch" style="background:#1D4ED8"></i><span data-i18n="legendComplexI">Kompleks I (ND)</span></span>
+            <span class="legend-item"><i class="swatch" style="background:#4F46E5"></i><span data-i18n="legendComplexIII">Kompleks III (CYB)</span></span>
+            <span class="legend-item"><i class="swatch" style="background:#059669"></i><span data-i18n="legendComplexIV">Kompleks IV (CO)</span></span>
+            <span class="legend-item"><i class="swatch" style="background:#0D9488"></i><span data-i18n="legendComplexV">Kompleks V (ATP)</span></span>
+            <span class="legend-item"><i class="swatch" style="background:#64748B"></i><span data-i18n="legendRrna">rRNA (12S/16S)</span></span>
+            <span class="legend-item"><i class="swatch" style="background:#F59E0B"></i><span data-i18n="legendTrna">tRNA (TL1/TK)</span></span>
+            <span class="legend-item"><i class="swatch" style="background:#D97706"></i><span data-i18n="legendDloop">D-loop Kontrol</span></span>
+            <span class="legend-item"><i class="swatch swatch-pin"></i><span data-i18n="legendHotspot">Patojenik Odak</span></span>
+          </div>
+        </article>
+
+        <!-- Right Stack: Pathogenic Hotspots Inspector + OXPHOS Reserve Curve -->
+        <div class="ring-side-stack">
+          <article class="card inspector-card">
+            <div class="card-header">
+              <div>
+                <h2 data-i18n="hotspotSectionTitle">Klasik Patojenik Odaklar &amp; Seçili Lokus</h2>
+                <p class="card-sub" data-i18n="hotspotSectionNote">
+                  Tipik doku eşik aralıkları Rossignol ve ark. (Biochem J 2003, PMID 12534360) verilerinden derlenmiştir.
+                </p>
+              </div>
+            </div>
+
+            <div id="hotspot-pills" class="hotspot-pills"></div>
+
+            <div class="inspector-box">
+              <div class="inspector-head">
+                <h3 id="inspector-title">m.3243A&gt;G (MT-TL1)</h3>
+                <span id="inspector-badge" class="inspector-badge badge-crimson">MELAS</span>
+              </div>
+
+              <dl class="meta-grid">
+                <div>
+                  <dt data-i18n="coordinates">Koordinat</dt>
+                  <dd id="inspector-coord" class="mono">m.3,243</dd>
+                </div>
+                <div>
+                  <dt data-i18n="lengthBp">Uzunluk</dt>
+                  <dd id="inspector-length" class="mono">76 bp</dd>
+                </div>
+                <div>
+                  <dt data-i18n="strand">Zincir</dt>
+                  <dd id="inspector-strand">+</dd>
+                </div>
+                <div>
+                  <dt data-i18n="complex">Kompleks / Sınıf</dt>
+                  <dd id="inspector-class">tRNA</dd>
+                </div>
+                <div class="meta-wide">
+                  <dt data-i18n="typicalThreshold">Tipik Doku Eşiği</dt>
+                  <dd id="inspector-threshold" class="mono">~%70–85</dd>
+                </div>
+              </dl>
+
+              <p id="inspector-mechanism" class="inspector-note"></p>
+            </div>
+
+            <!-- Interactive Heteroplasmy & Tissue Profile Controls -->
+            <div class="control-stack">
+              <div class="control-row">
+                <div class="control-label-line">
+                  <label for="slider-heteroplasmy" data-i18n="heteroplasmyLabel">Mutant Heteroplazmi Düzeyi (h)</label>
+                  <output id="val-heteroplasmy" class="mono value-badge">68%</output>
+                </div>
+                <input type="range" id="slider-heteroplasmy" min="0" max="100" step="1" value="68" />
+              </div>
+
+              <div class="control-inline-actions">
+                <div class="select-group">
+                  <label for="select-tissue-profile" data-i18n="tissueDemandLabel">Doku Enerji Profili (Açıklayıcı)</label>
+                  <select id="select-tissue-profile">
+                    <option value="high" data-i18n="tissueHigh">Yüksek Talep (Beyin / Kas)</option>
+                    <option value="standard" selected data-i18n="tissueStandard">Standart Referans Doku</option>
+                    <option value="low" data-i18n="tissueLow">Düşük Talep (Periferik)</option>
+                  </select>
+                </div>
+
+                <button type="button" id="btn-send-bottleneck" class="btn-primary" data-i18n="sendToBottleneck">
+                  Darboğaz Simülatörüne Aktar →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tissue Biochemical Threshold Sigmoidal Reserve Curve Card -->
+          <article class="card threshold-card">
+            <div class="card-header">
+              <div>
+                <h2 data-i18n="thresholdCardTitle">Doku Biyokimyasal Eşik &amp; OXPHOS Rezerv Eğrisi</h2>
+                <p class="card-sub" data-i18n="thresholdCardSubtitle">
+                  Açıklayıcı sigmoidal rezerv modeli (Rossignol ve ark., PMID 12534360 eşik etkisinden uyarlanmıştır)
+                </p>
+              </div>
+            </div>
+
+            <div class="threshold-readout-bar">
+              <div class="readout-item">
+                <span class="readout-lbl" data-i18n="oxphosCapacity">Tahmini OXPHOS Kapasitesi</span>
+                <strong id="metric-oxphos-cap" class="mono readout-num">95.2%</strong>
+              </div>
+              <div class="readout-item readout-right">
+                <span class="readout-lbl" data-i18n="bioenergeticState">Biyoenerjetik Durum</span>
+                <span id="metric-bioenergetic-state" class="state-pill state-amber">Eşik Geçiş Bölgesi</span>
+              </div>
+            </div>
+
+            <div class="canvas-stage threshold-stage">
+              <canvas id="canvas-threshold" aria-label="Interactive tissue OXPHOS sigmoidal reserve curve vs heteroplasmy percentage"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: WRIGHT–FISHER MATERNAL OOCYTE BOTTLENECK SIMULATOR
+         =================================================================== -->
+    <section id="panel-bottleneck" class="tab-panel" role="tabpanel" hidden>
+      <!-- Parameter Deck Card -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="bottleneckTitle">Wright–Fisher Maternal Oosit Darboğazı Simülatörü</h2>
+            <p class="card-sub" data-i18n="bottleneckSubtitle">
+              Oogenez sırasında mtDNA kopya sayısı daralması ile kuşaklar arası stokastik heteroplazmi ayrışması (Cree ve ark., Nat Genet 2008, PMID 18223651)
+            </p>
+          </div>
+          <div class="deck-actions">
+            <span class="ensemble-pill" data-i18n="ensembleBadge">M = 200 Maternal Soy</span>
+            <span class="seed-pill"><span data-i18n="seedLabel">Tohum</span> <strong id="seed-display" class="mono">#202604</strong></span>
+            <button type="button" id="btn-resimulate" class="btn-primary" data-i18n="resimulateBtn">
+              Yeni Örnekleme
+            </button>
+          </div>
+        </div>
+
+        <div class="slider-deck">
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-p0" data-i18n="paramP0">Başlangıç Maternal Heteroplazmi (p₀)</label>
+              <output id="val-p0" class="mono value-badge">40%</output>
+            </div>
+            <input type="range" id="slider-p0" min="5" max="95" step="1" value="40" />
+            <div class="range-bounds mono"><span>5%</span><span>50%</span><span>95%</span></div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-neff" data-i18n="paramNeff">Etkin Darboğaz Kopya Sayısı (N_eff)</label>
+              <output id="val-neff" class="mono value-badge">50</output>
+            </div>
+            <input type="range" id="slider-neff" min="10" max="250" step="5" value="50" />
+            <div class="range-bounds mono"><span>10</span><span>125</span><span>250</span></div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-gen" data-i18n="paramGen">Kuşak Sayısı (G)</label>
+              <output id="val-gen" class="mono value-badge">6</output>
+            </div>
+            <input type="range" id="slider-gen" min="1" max="10" step="1" value="6" />
+            <div class="range-bounds mono"><span>1</span><span>5</span><span>10</span></div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <label for="slider-threshold" data-i18n="paramThreshold">Klinik / Biyokimyasal Eşik (T)</label>
+              <output id="val-threshold" class="mono value-badge">78%</output>
+            </div>
+            <input type="range" id="slider-threshold" min="50" max="95" step="1" value="78" />
+            <div class="range-bounds mono"><span>50%</span><span>75%</span><span>95%</span></div>
+          </div>
+        </div>
+
+        <div class="quick-preset-bar">
+          <span class="quick-lbl" data-i18n="quickPresetThreshold">Odak Eşiği Uygula:</span>
+          <button type="button" class="mini-chip" data-wf-threshold="78">m.3243A&gt;G (78%)</button>
+          <button type="button" class="mini-chip" data-wf-threshold="85">m.8344A&gt;G (85%)</button>
+          <button type="button" class="mini-chip" data-wf-threshold="70">m.8993T&gt;G NARP (70%)</button>
+          <button type="button" class="mini-chip" data-wf-threshold="90">m.8993T&gt;G Leigh (90%)</button>
+          <button type="button" class="mini-chip" data-wf-threshold="60">m.11778G&gt;A (60%)</button>
+        </div>
+      </article>
+
+      <!-- 4 KPI Readout Cards -->
+      <div class="kpi-grid-4">
+        <div class="kpi-card kpi-crimson">
+          <span class="kpi-label" data-i18n="kpiCrossThreshold">Eşik Üstü Soylar (p_G ≥ T)</span>
+          <strong id="kpi-above-val" class="kpi-val mono">0.0%</strong>
+          <span id="kpi-above-sub" class="kpi-sub mono">0 / 200</span>
+        </div>
+
+        <div class="kpi-card kpi-emerald">
+          <span class="kpi-label" data-i18n="kpiPurgedWt">Yabanıl Tipe Temizlenen (p_G = 0%)</span>
+          <strong id="kpi-purged-val" class="kpi-val mono">0.0%</strong>
+          <span id="kpi-purged-sub" class="kpi-sub mono">0 / 200</span>
+        </div>
+
+        <div class="kpi-card kpi-cobalt">
+          <span class="kpi-label" data-i18n="kpiAnalyticVsEmpSd">Analitik vs Deneysel SD (σ_G)</span>
+          <strong id="kpi-sd-val" class="kpi-val mono">0.0% / 0.0%</strong>
+          <span id="kpi-sd-sub" class="kpi-sub mono">—</span>
+        </div>
+
+        <div class="kpi-card kpi-amber">
+          <span class="kpi-label" data-i18n="kpiMedianIqr">Medyan &amp; %10–%90 Aralığı</span>
+          <strong id="kpi-median-val" class="kpi-val mono">40.0%</strong>
+          <span id="kpi-median-sub" class="kpi-sub mono">—</span>
+        </div>
+      </div>
+
+      <!-- Trajectory Fan + Histogram Canvas Card -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="bottleneckCanvasTitle">Çok Kuşaklı Sürüklenme Yelpazesi &amp; Son Kuşak Dağılımı</h2>
+            <p class="card-sub" data-i18n="bottleneckCanvasSub">
+              200 bağımsız binominal maternal soy + %10–%90 kantil bandı + son kuşak (G) olasılık histogramı
+            </p>
+          </div>
+        </div>
+
+        <div class="canvas-stage bottleneck-stage">
+          <canvas id="canvas-bottleneck" aria-label="Wright-Fisher multi-generation heteroplasmy drift trajectories and final generation distribution histogram"></canvas>
+          <div id="tooltip-bottleneck" class="canvas-tooltip" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="legend-grid">
+          <span class="legend-item"><i class="swatch" style="background:rgba(29,78,216,0.45)"></i><span data-i18n="legendLineages">200 Soy Yörüngesi</span></span>
+          <span class="legend-item"><i class="swatch" style="background:rgba(29,78,216,0.18);border:1px solid #1D4ED8"></i><span data-i18n="legendQuantile">%10–%90 Kantil Bandı</span></span>
+          <span class="legend-item"><i class="swatch swatch-dashed-amber"></i><span data-i18n="legendAnalyticSd">Analitik p₀ ± 1σ</span></span>
+          <span class="legend-item"><i class="swatch swatch-dashed-crimson"></i><span data-i18n="legendThresholdLine">Eşik T</span></span>
+          <span class="legend-item"><i class="swatch" style="background:#059669"></i><span data-i18n="legendPurgedBar">Temizlenen (0%)</span></span>
+          <span class="legend-item"><i class="swatch" style="background:#DC2626"></i><span data-i18n="legendAboveBar">Eşik Üstü (≥ T)</span></span>
+        </div>
+      </article>
+
+      <!-- Mathematical Formula Card -->
+      <article class="card formula-card">
+        <h3 data-i18n="modelEquationTitle">Tam Kesikli Wright–Fisher Modeli &amp; Analitik Sürüklenme Varyansı</h3>
+        <div class="formula-row">
+          <code class="equation-pill">k_{t+1} ~ Binomial(N_eff, p_t), &nbsp; p_{t+1} = k_{t+1} / N_eff</code>
+          <code class="equation-pill">Var(p_t) = p₀(1 − p₀) · [1 − (1 − 1/N_eff)^t]</code>
+        </div>
+        <p class="formula-note" data-i18n="modelEquationNote">
+          Her kuşakta k_{t+1} ~ Binomial(N_eff, p_t) tam Bernoulli örneklemesi ile p_{t+1} = k_{t+1} / N_eff hesaplanır.
+        </p>
+      </article>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: KIMURA 2-PARAMETER (K2P) MOLECULAR CLOCK ANALYZER
+         =================================================================== -->
+    <section id="panel-k2p" class="tab-panel" role="tabpanel" hidden>
+      <!-- Sequence Inputs & Rate Selector -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="k2pTitle">Kimura 2-Parametre (K2P) Moleküler Saat Analizörü</h2>
+            <p class="card-sub" data-i18n="k2pSubtitle">
+              İki mtDNA dizisi arasında tam geçiş (Ts) / dönüşüm (Tv) sayımı, K2P genetik uzaklığı (d) ve ayrışma zamanı (T = d / 2μ) hesabı
+            </p>
+          </div>
+        </div>
+
+        <div class="k2p-presets-row">
+          <span class="quick-lbl" data-i18n="k2pPresetLabel">Açıklayıcı Örnek Dizi Çiftleri:</span>
+          <div id="k2p-preset-buttons" class="preset-chips"></div>
+        </div>
+        <p class="k2p-preset-note" data-i18n="k2pPresetNotice">
+          Not: Örnek çiftler gerçek hasta izolatları değil, rCRS baz bileşimine göre modellenmiş açıklayıcı eğitim dizileridir.
+        </p>
+
+        <div class="k2p-rate-bar">
+          <div class="select-group">
+            <label for="select-k2p-rate" data-i18n="k2pRateLabel">Yerdeğiştirme Hızı (μ, subs/bölge/yıl)</label>
+            <select id="select-k2p-rate">
+              <option value="hvr1" data-i18n="k2pRateHvr1">HVR1 Kontrol Bölgesi (1.65 × 10⁻⁷)</option>
+              <option value="coding" data-i18n="k2pRateCoding">Tüm Kodlayan mtDNA (1.70 × 10⁻⁸)</option>
+              <option value="custom" data-i18n="k2pRateCustom">Özel μ Değeri</option>
+            </select>
+          </div>
+
+          <div id="custom-mu-wrap" class="select-group" hidden>
+            <label for="input-custom-mu">μ (subs/site/yr)</label>
+            <input type="number" id="input-custom-mu" class="mono" step="1e-9" min="1e-11" max="1e-2" value="1.65e-7" />
+          </div>
+
+          <div class="k2p-action-btns">
+            <button type="button" id="btn-swap-seq" class="btn-subtle" data-i18n="swapSeqBtn">Dizileri Değiştir</button>
+            <button type="button" id="btn-analyze-k2p" class="btn-primary" data-i18n="analyzeBtn">K2P Hesapla</button>
+          </div>
+        </div>
+
+        <div class="seq-grid">
+          <div class="seq-box">
+            <label for="textarea-seq-a" data-i18n="seqALabel">Dizi A (FASTA veya Ham ACGT)</label>
+            <textarea id="textarea-seq-a" class="mono" rows="6" spellcheck="false"></textarea>
+          </div>
+          <div class="seq-box">
+            <label for="textarea-seq-b" data-i18n="seqBLabel">Dizi B (FASTA veya Ham ACGT)</label>
+            <textarea id="textarea-seq-b" class="mono" rows="6" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <div id="k2p-alert" class="k2p-alert" role="alert" hidden></div>
+      </article>
+
+      <!-- K2P Results KPI Grid -->
+      <div class="kpi-grid-6">
+        <div class="kpi-card kpi-slate">
+          <span class="kpi-label" data-i18n="kpiAlignedSites">Hizalanan Geçerli Bölge (L)</span>
+          <strong id="kpi-k2p-sites" class="kpi-val mono">360</strong>
+          <span id="kpi-k2p-sites-sub" class="kpi-sub mono">0</span>
+        </div>
+
+        <div class="kpi-card kpi-cobalt">
+          <span class="kpi-label" data-i18n="kpiTransitions">Geçişler — Ts (P)</span>
+          <strong id="kpi-k2p-ts" class="kpi-val mono">0</strong>
+          <span class="kpi-sub">A↔G · C↔T</span>
+        </div>
+
+        <div class="kpi-card kpi-crimson">
+          <span class="kpi-label" data-i18n="kpiTransversions">Dönüşümler — Tv (Q)</span>
+          <strong id="kpi-k2p-tv" class="kpi-val mono">0</strong>
+          <span class="kpi-sub">A/G ↔ C/T</span>
+        </div>
+
+        <div class="kpi-card kpi-amber">
+          <span class="kpi-label" data-i18n="kpiTsTvRatio">Ts / Tv Oranı</span>
+          <strong id="kpi-k2p-tstv" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">κ_obs = n_ts / n_tv</span>
+        </div>
+
+        <div class="kpi-card kpi-cobalt">
+          <span class="kpi-label" data-i18n="kpiK2pDist">K2P Uzaklığı (d ± SE)</span>
+          <strong id="kpi-k2p-d" class="kpi-val mono">—</strong>
+          <span id="kpi-k2p-d-sub" class="kpi-sub mono">—</span>
+        </div>
+
+        <div class="kpi-card kpi-emerald">
+          <span class="kpi-label" data-i18n="kpiDivergenceTime">Tahmini Ayrışma Zamanı (T)</span>
+          <strong id="kpi-k2p-time" class="kpi-val mono">—</strong>
+          <span id="kpi-k2p-time-sub" class="kpi-sub mono">—</span>
+        </div>
+      </div>
+
+      <!-- Site-by-Site Alignment Diff Strip -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2 data-i18n="alignmentStripTitle">Bölge Bazlı Hizalama &amp; Fark Şeridi</h2>
+          </div>
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-diff-only" />
+            <span data-i18n="alignmentShowDiffOnly">Yalnızca Farklı Pozisyonları Vurgula</span>
+          </label>
+        </div>
+
+        <div class="legend-grid align-legend">
+          <span class="legend-item"><i class="swatch" style="background:#CBD5E1"></i><span data-i18n="alignmentLegendMatch">Eşleşme</span></span>
+          <span class="legend-item"><i class="swatch" style="background:#1D4ED8"></i><span data-i18n="alignmentLegendTs">Geçiş (A↔G, C↔T)</span></span>
+          <span class="legend-item"><i class="swatch" style="background:#DC2626"></i><span data-i18n="alignmentLegendTv">Dönüşüm (A/G↔C/T)</span></span>
+          <span class="legend-item"><i class="swatch" style="background:#94A3B8"></i><span data-i18n="alignmentLegendSkip">Boşluk / N</span></span>
+        </div>
+
+        <div id="k2p-alignment-strip" class="alignment-strip mono"></div>
+      </article>
+
+      <!-- K2P Equation Reference Card -->
+      <article class="card formula-card">
+        <h3 data-i18n="k2pEquationTitle">Kimura 2-Parametre Uzaklığı &amp; Moleküler Saat Denklemleri</h3>
+        <div class="formula-row">
+          <code class="equation-pill">P = n_ts / L, &nbsp; Q = n_tv / L</code>
+          <code class="equation-pill">d = −½ ln(1 − 2P − Q) − ¼ ln(1 − 2Q)</code>
+          <code class="equation-pill">T = d / (2μ)</code>
+        </div>
+        <p class="formula-note" data-i18n="k2pEquationNote">
+          Geçişler ve dönüşümler farklı oranlarla modellenir; ayrışma zamanı iki koldaki toplam birikim için 2μ ile bölünür.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <!-- Scientific References & Copyright Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="refs-section">
+        <h3 data-i18n="refsTitle">Doğrulanmış Bilimsel Kaynaklar (PubMed)</h3>
+        <ul class="refs-list">
+          <li>
+            <strong>Andrews RM et al.</strong> (1999) <em>Nature Genetics</em> 23:147.
+            <a href="https://pubmed.ncbi.nlm.nih.gov/10508513/" target="_blank" rel="noopener noreferrer" class="pmid-link">PMID: 10508513</a>
+            — <span data-i18n="ref1Desc">İnsan mtDNA Revize Cambridge Referans Dizisi (rCRS, NC_012920.1, 16,569 bp).</span>
+          </li>
+          <li>
+            <strong>Cree LM et al.</strong> (2008) <em>Nature Genetics</em> 40:249–254.
+            <a href="https://pubmed.ncbi.nlm.nih.gov/18223651/" target="_blank" rel="noopener noreferrer" class="pmid-link">PMID: 18223651</a>
+            — <span data-i18n="ref2Desc">Embriyogenez sırasında mtDNA kopya sayısı daralması ve hızlı genotip ayrışması (oosit darboğazı).</span>
+          </li>
+          <li>
+            <strong>Rossignol R et al.</strong> (2003) <em>Biochemical Journal</em> 370:751–762.
+            <a href="https://pubmed.ncbi.nlm.nih.gov/12534360/" target="_blank" rel="noopener noreferrer" class="pmid-link">PMID: 12534360</a>
+            — <span data-i18n="ref3Desc">Mitokondriyal biyokimyasal eşik etkileri ve OXPHOS rezerv davranışı.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-disclaimer" data-i18n="footerDisclaimer">
+          Yasal &amp; Bilimsel Uyarı: Araştırma ve eğitim amaçlıdır; klinik tanı veya tedavi aracı değildir.
+        </p>
+        <p class="footer-copy" data-i18n="footerLicense">
+          © 2026 Sefa Yılmaz (@sefayilmaz-bio) — Tüm Hakları Saklıdır.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Non-intrusive Export Toast -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
